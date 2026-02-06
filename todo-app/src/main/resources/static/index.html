@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Hello WebSocket</title>
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css" integrity="sha384-BVYiiSIFeK1dGmJRAkycuHAHRg32OmUcww7on3RYdg4Va+PmSTsz/K68vbdEjh4u" crossorigin="anonymous">
+    <link href="/main.css" rel="stylesheet">
+    <script src="https://code.jquery.com/jquery-3.1.1.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@stomp/stompjs@7.0.0/bundles/stomp.umd.min.js"></script>
+    <script src="/app.js"></script>
+    <style>
+        /* Reset some default styles */
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f0f2f5;
+        }
+
+        /* Header styling */
+        header {
+            background: linear-gradient(135deg, #4facfe, #00f2fe);
+            color: white;
+            text-align: center;
+            padding: 1px 20px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 3em;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            font-weight: bold;
+            animation: fadeInDown 1s ease-out;
+        }
+
+        header p {
+            margin-top: 10px;
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        /* Simple animation */
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+
+</head>
+<body>
+<noscript><h2 style="color: #ff0000">Seems your browser doesn't support Javascript! Websocket relies on Javascript being
+    enabled. Please enable
+    Javascript and reload this page!</h2></noscript>
+<br/>
+<header>
+    <h1>✨ ToDo APP ✨</h1>
+    <p>Organize your tasks beautifully</p>
+</header>
+
+<br/>
+<div id="main-content" class="container">
+    <div class="row">
+        <div class="col-md-6">
+            <form class="form-inline">
+                <div class="form-group">
+                    <label for="connect">WebSocket connection:</label>
+                    <button id="connect" class="btn btn-default" type="submit">Connect</button>
+                    <button id="disconnect" class="btn btn-default" type="submit" disabled="disabled">Disconnect
+                    </button>
+                </div>
+            </form>
+        </div>
+        <div class="col-md-6">
+            <div id="response" style="color:green"></div>
+            <form class="form-inline" id="todoForm">
+                <div class="form-group">
+                    <table class="table">
+                        <tbody>
+                        <tr><td>User Name: </td><td><input type="text" name="userName" required></td></tr>
+                        <tr><td>List ID: </td><td><input type="number" name="listId" required></td></tr>
+                        <tr><td>Content:</td><td> <input type="text" name="content" required></td></tr>
+                        <tr><td>Priority: </td><td><input type="number" name="priority" required></td></tr>
+                        <tr><td>Due date: </td><td><input type="date" name="dueDate" required></td></tr>
+                        <tr><td></td><td><button id="send" class="btn btn-default" type="submit">Create TODO</button></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </form>
+        </div>
+    </div>
+    <label>Your Todo List:</label><hr/>
+    <div class="row">
+        <div class="col-md-12">
+            <div id="todoList"></div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

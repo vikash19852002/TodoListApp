@@ -1,0 +1,581 @@
+openapi: 3.0.3
+info:
+  title: Todo Application API
+  description: |
+    A comprehensive Todo List Management API that supports creating and managing todo lists and items,
+    user registration and authentication, and real-time updates via WebSocket.
+  version: 1.0.0
+  contact:
+    name: API Support
+
+servers:
+  - url: http://localhost:8080
+    description: Local development server
+
+tags:
+  - name: Todo List Management
+    description: Operations related to todo lists
+  - name: Todo Item Management
+    description: Operations related to todo items within lists
+  - name: WebSocket
+    description: Real-time communication endpoints
+
+paths:
+  /todo/api/list/create:
+    post:
+      tags:
+        - Todo List Management
+      summary: Create a new todo list
+      description: Creates a new todo list for a user
+      operationId: createTodoList
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TodoListCreateRequest'
+      responses:
+        '200':
+          description: Todo list created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TodoListResponse'
+        '400':
+          description: Invalid input data
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /todo/api/list/{listId}:
+    post:
+      tags:
+        - Todo List Management
+      summary: Share a todo list with another user
+      description: Shares a todo list with another user with specified permissions
+      operationId: shareTodoList
+      parameters:
+        - name: listId
+          in: path
+          required: true
+          description: ID of the todo list to share
+          schema:
+            type: integer
+            format: int64
+        - name: user
+          in: query
+          required: true
+          description: Username of the list owner
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TodoListShareRequest'
+      responses:
+        '200':
+          description: Todo list shared successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TodoResponse'
+        '400':
+          description: Invalid input data
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Todo list not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /todo/api/list/get-all:
+    get:
+      tags:
+        - Todo List Management
+      summary: Get all todo lists for a user
+      description: Retrieves all todo lists accessible by the specified user
+      operationId: getAllTodoLists
+      parameters:
+        - name: user
+          in: query
+          required: true
+          description: Username to fetch todo lists for
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Todo lists retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/TodoListResponse'
+        '400':
+          description: Invalid request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /todo/api/item/create:
+    post:
+      tags:
+        - Todo Item Management
+      summary: Create a new todo item
+      description: Creates a new todo item within a specified list
+      operationId: createTodoItem
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TodoItemCreateRequest'
+      responses:
+        '200':
+          description: Todo item created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TodoItemResponse'
+        '400':
+          description: Invalid input data
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /todo/api/delete/{listId}/item/{itemId}:
+    delete:
+      tags:
+        - Todo Item Management
+      summary: Delete a todo item
+      description: Deletes a specific todo item from a list
+      operationId: deleteTodoItem
+      parameters:
+        - name: listId
+          in: path
+          required: true
+          description: ID of the todo list containing the item
+          schema:
+            type: integer
+            format: int64
+        - name: itemId
+          in: path
+          required: true
+          description: ID of the todo item to delete
+          schema:
+            type: integer
+            format: int64
+        - name: user
+          in: query
+          required: true
+          description: Username performing the deletion
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Todo item deleted successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TodoResponse'
+        '400':
+          description: Invalid request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Todo item not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /todo/api/update/{listId}/item/{itemId}:
+    put:
+      tags:
+        - Todo Item Management
+      summary: Update a todo item
+      description: Updates an existing todo item's properties
+      operationId: updateTodoItem
+      parameters:
+        - name: listId
+          in: path
+          required: true
+          description: ID of the todo list containing the item
+          schema:
+            type: integer
+            format: int64
+        - name: itemId
+          in: path
+          required: true
+          description: ID of the todo item to update
+          schema:
+            type: integer
+            format: int64
+        - name: user
+          in: query
+          required: true
+          description: Username performing the update
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TodoItemUpdateRequest'
+      responses:
+        '200':
+          description: Todo item updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TodoItemResponse'
+        '400':
+          description: Invalid input data
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Todo item not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /todo/api/item/get-todo-item:
+    post:
+      tags:
+        - Todo Item Management
+      summary: Get all todo items in a list
+      description: Retrieves all todo items for a specific list
+      operationId: getAllTodoItems
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TodoItemListRequest'
+      responses:
+        '200':
+          description: Todo items retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/TodoItemResponse'
+        '400':
+          description: Invalid request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /todo/api/item/filter-item:
+    post:
+      tags:
+        - Todo Item Management
+      summary: Filter todo items by status
+      description: Retrieves filtered todo items based on status
+      operationId: filterTodoItems
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TodoItemListRequest'
+      responses:
+        '200':
+          description: Filtered todo items retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/TodoItemResponse'
+        '400':
+          description: Invalid request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /todo/api/item/sort-item/{listId}/{fieldName}:
+    get:
+      tags:
+        - Todo Item Management
+      summary: Sort todo items by field
+      description: Retrieves todo items sorted by a specified field
+      operationId: sortTodoItems
+      parameters:
+        - name: listId
+          in: path
+          required: true
+          description: ID of the todo list
+          schema:
+            type: integer
+            format: int64
+        - name: fieldName
+          in: path
+          required: true
+          description: Field name to sort by (e.g., priority, dueDate, createdAt)
+          schema:
+            type: string
+            enum: [ priority, dueDate, createdAt, status ]
+        - name: user
+          in: query
+          required: true
+          description: Username requesting the sorted items
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Sorted todo items retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/TodoItemResponse'
+        '400':
+          description: Invalid request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+components:
+  schemas:
+    TodoListCreateRequest:
+      type: object
+      required:
+        - listName
+        - userName
+      properties:
+        listName:
+          type: string
+          description: Name of the todo list
+          example: "Work Tasks"
+        userName:
+          type: string
+          description: Username of the list owner
+          example: "viksadoe123"
+
+    TodoListResponse:
+      type: object
+      properties:
+        listId:
+          type: integer
+          format: int64
+          description: Unique identifier for the todo list
+          example: 1
+        listName:
+          type: string
+          description: Name of the todo list
+          example: "Work Tasks"
+        userName:
+          type: string
+          description: Username of the list owner
+          example: "viksadoe123"
+        userId:
+          type: integer
+          format: int64
+          description: User ID of the list owner
+          example: 1
+        permission:
+          type: string
+          description: User's permission level for this list
+          enum: [OWNER, READ, WRITE]
+          example: "OWNER"
+        todoItems:
+          type: array
+          description: List of todo items in this list
+          items:
+            $ref: '#/components/schemas/TodoItemResponse'
+        createdAt:
+          type: string
+          format: date-time
+          description: Timestamp when the list was created
+          example: "2026-02-06T10:30:00"
+
+    TodoListShareRequest:
+      type: object
+      required:
+        - userName
+        - permission
+      properties:
+        userName:
+          type: string
+          description: Username to share the list with
+          example: "janedoe456"
+        permission:
+          type: string
+          description: Permission level to grant
+          enum: [READ, WRITE]
+          example: "READ"
+
+    TodoItemCreateRequest:
+      type: object
+      required:
+        - listId
+        - userName
+        - content
+      properties:
+        listId:
+          type: integer
+          format: int64
+          description: ID of the todo list
+          example: 1
+        userName:
+          type: string
+          description: Username creating the item
+          example: "viksadoe123"
+        content:
+          type: string
+          description: Content/description of the todo item
+          example: "Complete project documentation"
+        priority:
+          type: integer
+          description: Priority level (1-5, where 1 is highest)
+          minimum: 1
+          maximum: 5
+          example: 1
+        status:
+          type: string
+          description: Status of the todo item
+          enum: [PENDING, IN_PROGRESS, COMPLETED]
+          example: "PENDING"
+        dueDate:
+          type: string
+          format: date
+          description: Due date for the todo item
+          example: "2026-02-10"
+
+    TodoItemUpdateRequest:
+      type: object
+      properties:
+        content:
+          type: string
+          description: Updated content/description
+          example: "Complete project documentation and review"
+        priority:
+          type: integer
+          description: Updated priority level
+          minimum: 1
+          maximum: 5
+          example: 2
+        status:
+          type: string
+          description: Updated status
+          enum: [PENDING, IN_PROGRESS, COMPLETED]
+          example: "IN_PROGRESS"
+        dueDate:
+          type: string
+          format: date
+          description: Updated due date
+          example: "2026-02-12"
+
+    TodoItemResponse:
+      type: object
+      properties:
+        itemId:
+          type: integer
+          format: int64
+          description: Unique identifier for the todo item
+          example: 1
+        content:
+          type: string
+          description: Content/description of the todo item
+          example: "Complete project documentation"
+        status:
+          type: string
+          description: Current status
+          example: "IN_PROGRESS"
+        priority:
+          type: integer
+          description: Priority level
+          example: 1
+        createdBy:
+          type: string
+          description: Username who created the item
+          example: "viksadoe123"
+        dueDate:
+          type: string
+          format: date
+          description: Due date
+          example: "2026-02-10"
+        createdAt:
+          type: string
+          format: date-time
+          description: Timestamp when item was created
+          example: "2026-02-06T10:30:00"
+        updatedBy:
+          type: string
+          description: Username who last updated the item
+          example: "viksadoe123"
+        updatedAt:
+          type: string
+          format: date-time
+          description: Timestamp when item was last updated
+          example: "2026-02-06T14:45:00"
+
+    TodoItemListRequest:
+      type: object
+      required:
+        - listId
+        - userName
+      properties:
+        listId:
+          type: integer
+          format: int64
+          description: ID of the todo list
+          example: 1
+        userName:
+          type: string
+          description: Username requesting the items
+          example: "viksadoe123"
+        filterStatus:
+          type: string
+          description: Optional status filter
+          enum: [ PENDING, IN_PROGRESS, COMPLETED ]
+          example: "PENDING"
+
+    TodoResponse:
+      type: object
+      properties:
+        message:
+          type: string
+          description: Response message
+          example: "Item has been deleted successfully"
+
+    ErrorResponse:
+      type: object
+      properties:
+        timestamp:
+          type: string
+          format: date-time
+          description: Timestamp of the error
+        status:
+          type: integer
+          description: HTTP status code
+        error:
+          type: string
+          description: Error type
+        message:
+          type: string
+          description: Error message
+        path:
+          type: string
+          description: Request path that caused the error
